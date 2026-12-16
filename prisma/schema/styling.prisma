@@ -1,0 +1,93 @@
+model StyleAttribute {
+  id          String   @id @default(uuid())
+  group       String   @db.VarChar(80)
+  name        String   @db.VarChar(100)
+  slug        String   @unique @db.VarChar(120)
+  description String?  @db.Text
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  products ProductStyleTag[]
+
+  @@unique([group, name])
+  @@map("style_attributes")
+}
+
+model ProductStyleTag {
+  id               String         @id @default(uuid())
+  productId        String         @map("product_id")
+  styleAttributeId String         @map("style_attribute_id")
+  confidence       Decimal?       @db.Decimal(4, 3)
+  evidenceStatus   EvidenceStatus @default(PENDING) @map("evidence_status")
+  createdAt        DateTime       @default(now()) @map("created_at")
+
+  product        Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  styleAttribute StyleAttribute @relation(fields: [styleAttributeId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, styleAttributeId])
+  @@index([styleAttributeId])
+  @@map("product_style_tags")
+}
+
+model OutfitTemplate {
+  id               String   @id @default(uuid())
+  name             String   @db.VarChar(150)
+  description      String?  @db.Text
+  imageUrl         String   @map("image_url") @db.VarChar(1000)
+  thumbnailUrl     String?  @map("thumbnail_url") @db.VarChar(1000)
+  gender           String?  @db.VarChar(50)
+  occasion         String?  @db.VarChar(100)
+  styleTags        String[] @default([]) @map("style_tags")
+  includesFace     Boolean  @default(false) @map("includes_face")
+  licenseReference String?  @map("license_reference") @db.VarChar(500)
+  isActive         Boolean  @default(true) @map("is_active")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  regions OutfitImageRegion[]
+
+  @@index([isActive, occasion])
+  @@map("outfit_templates")
+}
+
+model OutfitImageRegion {
+  id               String   @id @default(uuid())
+  outfitTemplateId String   @map("outfit_template_id")
+  regionKey        String   @map("region_key") @db.VarChar(80)
+  label            String?  @db.VarChar(120)
+  // Normalized coordinates / masks consumed by the try-on processor.
+  regionData       Json     @map("region_data")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  outfitTemplate OutfitTemplate @relation(fields: [outfitTemplateId], references: [id], onDelete: Cascade)
+
+  @@unique([outfitTemplateId, regionKey])
+  @@map("outfit_image_regions")
+}
+
+model JewelryTryOnAsset {
+  id               String   @id @default(uuid())
+  productId        String   @map("product_id")
+  variantId        String?  @map("variant_id")
+  assetName        String?  @map("asset_name") @db.VarChar(150)
+  assetUrl         String   @map("asset_url") @db.VarChar(1000)
+  thumbnailUrl     String?  @map("thumbnail_url") @db.VarChar(1000)
+  maskUrl          String?  @map("mask_url") @db.VarChar(1000)
+  assetType        String   @default("IMAGE") @map("asset_type") @db.VarChar(30)
+  anchorData       Json?    @map("anchor_data")
+  processor        String?  @db.VarChar(100)
+  processorVersion String?  @map("processor_version") @db.VarChar(80)
+  isApproved       Boolean  @default(false) @map("is_approved")
+  isActive         Boolean  @default(true) @map("is_active")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  product Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@index([productId, isActive, isApproved])
+  @@index([variantId])
+  @@map("jewelry_try_on_assets")
+}

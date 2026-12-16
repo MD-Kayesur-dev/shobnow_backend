@@ -1,0 +1,20 @@
+model Banner {
+  id        String       @id @default(uuid())
+  title     String?      @db.VarChar(150)
+  subtitle  String?      @db.VarChar(300)
+  image     String       @db.VarChar(1000)
+  targetUrl String?      @db.VarChar(1000)
+  type      BannerType
+  position  Int?
+  sortOrder Int?
+  status    BannerStatus @default(ACTIVE)
+  startsAt  DateTime?
+  endsAt    DateTime?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([type, status, position])
+  @@index([type, status, sortOrder])
+  @@index([startsAt, endsAt])
+  @@map("banners")
+}

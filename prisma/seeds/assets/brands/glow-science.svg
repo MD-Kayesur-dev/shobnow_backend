@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 88" fill="none">
+  <circle cx="42" cy="44" r="22" fill="#FFF7EC" stroke="#D97706" stroke-width="1.8"/>
+  <ellipse cx="42" cy="44" rx="17" ry="7.5" transform="rotate(-32 42 44)" stroke="#A20E4C" stroke-width="1.6"/>
+  <ellipse cx="42" cy="44" rx="17" ry="7.5" transform="rotate(32 42 44)" stroke="#D97706" stroke-width="1.6"/>
+  <circle cx="42" cy="44" r="4.2" fill="#A20E4C"/>
+  <text x="76" y="42" fill="#1F2442" font-family="'Segoe UI', Inter, system-ui, sans-serif" font-size="20" font-weight="800" letter-spacing="2">GLOW</text>
+  <text x="148" y="42" fill="#D97706" font-family="'Segoe UI', Inter, system-ui, sans-serif" font-size="14" font-weight="700" letter-spacing="1.6">SCIENCE</text>
+  <text x="77" y="59" fill="#6F7490" font-family="'Segoe UI', Inter, sans-serif" font-size="8.8" font-weight="700" letter-spacing="2">CLINICAL RADIANCE LAB</text>
+</svg>

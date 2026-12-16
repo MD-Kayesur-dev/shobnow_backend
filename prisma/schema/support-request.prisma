@@ -1,0 +1,24 @@
+enum SupportRequestStatus {
+  NEW
+  IN_PROGRESS
+  RESOLVED
+}
+
+model SupportRequest {
+  id         String               @id @default(uuid())
+  name       String               @db.VarChar(100)
+  email      String               @db.VarChar(255)
+  phone      String?              @db.VarChar(30)
+  orderId    String?              @map("order_id") @db.VarChar(100)
+  subject    String               @db.VarChar(120)
+  message    String               @db.Text
+  status     SupportRequestStatus @default(NEW)
+  createdAt  DateTime             @default(now()) @map("created_at")
+  updatedAt  DateTime             @updatedAt @map("updated_at")
+  resolvedAt DateTime?            @map("resolved_at")
+
+  @@index([status, createdAt])
+  @@index([email, createdAt])
+  @@index([orderId])
+  @@map("support_requests")
+}

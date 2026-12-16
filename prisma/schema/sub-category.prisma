@@ -1,0 +1,21 @@
+model SubCategory {
+  id        String  @id @default(uuid())
+  name      String  @unique @db.VarChar(150)
+  slug      String  @unique @db.VarChar(180)
+  image     String?
+  isActive  Boolean @default(true)
+  sortOrder Int
+
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  products Product[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([categoryId, sortOrder])
+  @@index([categoryId])
+  @@index([isActive])
+  @@map("sub_categories")
+}

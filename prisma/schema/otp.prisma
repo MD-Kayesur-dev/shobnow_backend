@@ -1,0 +1,15 @@
+model OTP {
+  id          String   @id @default(uuid())
+  userId      String
+  targetEmail String?  @db.VarChar(255)
+  codeHash    String   @db.Char(64)
+  type        OtpType  @default(PASSWORD_RESET)
+  isUsed      Boolean  @default(false)
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+
+  // Relation
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("otps")
+}

@@ -1,0 +1,23 @@
+model Category {
+  id        String  @id @default(uuid())
+  name      String  @unique @db.VarChar(150)
+  slug      String  @unique @db.VarChar(180)
+  image     String? @db.VarChar(1000)
+  isActive  Boolean @default(true)
+  sortOrder Int     @unique
+
+  // Soft delete
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime?
+
+  // Relations
+  subCategories SubCategory[]
+  products      Product[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive])
+  @@index([isDeleted])
+  @@map("categories")
+}

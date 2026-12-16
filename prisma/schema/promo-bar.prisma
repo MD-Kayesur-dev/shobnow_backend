@@ -1,0 +1,14 @@
+model PromoBar {
+  id           String    @id @default("main") @db.VarChar(20)
+  headline     String    @db.VarChar(100)
+  offerText    String?   @map("offer_text") @db.VarChar(150)
+  deliveryText String?   @map("delivery_text") @db.VarChar(150)
+  isActive     Boolean   @default(false) @map("is_active")
+  startsAt     DateTime? @map("starts_at")
+  endsAt       DateTime? @map("ends_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@index([isActive, startsAt, endsAt])
+  @@map("promo_bars")
+}

@@ -1,0 +1,19 @@
+model PromoCarouselBanner {
+  id        String                     @id @default(uuid())
+  title     String?                    @db.VarChar(150)
+  subtitle  String?                    @db.VarChar(300)
+  image     String                     @db.VarChar(1000)
+  targetUrl String?                    @db.VarChar(1000)
+  position  Int
+  sortOrder Int                        @default(1)
+  status    PromoCarouselBannerStatus  @default(ACTIVE)
+  startsAt  DateTime?
+  endsAt    DateTime?
+  createdAt DateTime                   @default(now())
+  updatedAt DateTime                   @updatedAt
+
+  @@index([status, position])
+  @@index([status, sortOrder])
+  @@index([startsAt, endsAt])
+  @@map("promo_carousel_banners")
+}

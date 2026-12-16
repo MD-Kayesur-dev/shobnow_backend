@@ -1,0 +1,235 @@
+enum UserRole {
+  ADMIN
+  USER
+}
+
+enum UserStatus {
+  PENDING_VERIFICATION
+  ACTIVE
+  INACTIVE
+  BLOCK
+  SUSPEND
+}
+
+enum OtpType {
+  ACCOUNT_VERIFY
+  PASSWORD_RESET
+  EMAIL_CHANGE
+  LOGIN
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum ProductDisplayType {
+  NORMAL
+  FEATURED
+  NEW_ARRIVAL
+}
+
+enum BrandVerificationStatus {
+  VERIFIED
+  UNVERIFIED
+}
+
+enum ProductType {
+  SIMPLE
+  VARIABLE
+}
+
+enum ProductCategoryType {
+  JEWELRY
+  COSMETICS
+}
+
+enum ProductCondition {
+  NEW
+  USED
+}
+
+enum ProductAuthenticityType {
+  ORIGINAL
+  INSPIRED
+  MASTER_COPY
+  REPLICA
+  UNBRANDED
+}
+
+enum ProductMediaType {
+  IMAGE
+  VIDEO
+  MODEL_3D
+  AI_TRY_ON
+}
+
+enum ProductImageRole {
+  FRONT
+  BACK
+  SIDE
+  DETAIL
+  CLOSE_UP
+  PACKAGING
+  WORN_VIEW
+  SCALE_REFERENCE
+}
+
+enum CosmeticTexture {
+  CREAM
+  GEL
+  SERUM
+  OIL
+  LOTION
+  POWDER
+  BALM
+  SPRAY
+  LIQUID
+  OTHER
+}
+
+enum CompatibilityLevel {
+  SUITABLE
+  CAUTION
+  NOT_RECOMMENDED
+  UNKNOWN
+}
+
+enum EvidenceStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  EXPIRED
+}
+
+enum JewelryCategory {
+  RING
+  NECKLACE
+  EARRING
+  BRACELET
+  ANKLET
+  PENDANT
+  BROOCH
+  WATCH
+  OTHER
+}
+
+enum JewelryMaterialType {
+  METAL
+  GEMSTONE
+  PEARL
+  ENAMEL
+  OTHER
+}
+
+enum AiSessionStatus {
+  CREATED
+  PROCESSING
+  COMPLETED
+  FAILED
+  EXPIRED
+  DELETED
+}
+
+enum AiSessionMode {
+  JEWELRY_TRY_ON
+  OUTFIT_RECOMMENDATION
+  COSMETIC_RECOMMENDATION
+  MIXED_RECOMMENDATION
+}
+
+enum CosmeticChatRole {
+  USER
+  ASSISTANT
+}
+
+enum ImageConsentPurpose {
+  JEWELRY_TRY_ON
+  OUTFIT_RECOMMENDATION
+  PROFILE
+}
+
+enum ImageConsentStatus {
+  GRANTED
+  REVOKED
+  EXPIRED
+}
+
+enum MediaAssetStatus {
+  UPLOADED
+  PROCESSING
+  READY
+  FAILED
+  DELETED
+}
+
+enum DataUpdateStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum DataSourceType {
+  MANUFACTURER
+  BRAND
+  REGULATORY
+  SUPPLIER
+  ADMIN
+  AI_SUGGESTED
+  OTHER
+}
+
+enum BannerType {
+  PRIMARY
+  SECONDARY
+  MIDDLE
+  FOOTER
+  LAST_MIDDLE
+}
+
+enum BannerStatus {
+  ACTIVE
+  DRAFT
+}
+
+enum PromoCarouselBannerStatus {
+  ACTIVE
+  DRAFT
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAYMENT_REVIEW
+  PAYMENT_CONFIRMED
+  DELIVERY_CONFIRMED
+  CANCELLED
+}
+
+enum OrderPaymentMethod {
+  CALL_CONFIRMATION
+  BKASH
+  NAGAD
+  ROCKET
+  BANK_TRANSFER
+}
+
+enum CouponDiscountType {
+  PERCENT
+  FIXED
+}
+
+enum OrderPaymentStatus {
+  PENDING
+  SUBMITTED
+  CONFIRMED
+  REJECTED
+}
+
+enum NewsletterStatus {
+  SUBSCRIBED
+  UNSUBSCRIBED
+}

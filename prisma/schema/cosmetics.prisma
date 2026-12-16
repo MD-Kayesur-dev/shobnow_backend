@@ -1,0 +1,174 @@
+// Cosmetic facts are product-specific; controlled vocabulary and source evidence
+// are stored separately so recommendation data can be reviewed and updated safely.
+model CosmeticDetail {
+  id                String           @id @default(uuid())
+  productId         String           @unique @map("product_id")
+  texture           CosmeticTexture?
+  skinTypes         String[]         @default([]) @map("skin_types")
+  concerns          String[]         @default([])
+  benefits          String[]         @default([])
+  usageInstructions String?          @map("usage_instructions") @db.Text
+  warnings          String?          @db.Text
+  ingredientsLabel  String?          @map("ingredients_label") @db.Text
+  fragranceFree     Boolean?         @map("fragrance_free")
+  alcoholFree       Boolean?         @map("alcohol_free")
+  vegan             Boolean?
+  crueltyFree       Boolean?         @map("cruelty_free")
+  volume            Decimal?         @db.Decimal(10, 2)
+  volumeUnit        String?          @map("volume_unit") @db.VarChar(20)
+  shelfLifeMonths   Int?             @map("shelf_life_months")
+  dataVerifiedAt    DateTime?        @map("data_verified_at")
+  createdAt         DateTime         @default(now()) @map("created_at")
+  updatedAt         DateTime         @updatedAt @map("updated_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("cosmetic_details")
+}
+
+model Ingredient {
+  id             String    @id @default(uuid())
+  name           String    @unique @db.VarChar(180)
+  inciName       String?   @unique @map("inci_name") @db.VarChar(220)
+  slug           String    @unique @db.VarChar(200)
+  description    String?   @db.Text
+  functions      String[]  @default([])
+  safetyNotes    String?   @map("safety_notes") @db.Text
+  allergen       Boolean   @default(false)
+  dataVerifiedAt DateTime? @map("data_verified_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  products ProductIngredient[]
+  evidence ProductDataEvidence[]
+
+  @@index([name])
+  @@map("ingredients")
+}
+
+model ProductIngredient {
+  id                String         @id @default(uuid())
+  productId         String         @map("product_id")
+  ingredientId      String         @map("ingredient_id")
+  concentration     Decimal?       @db.Decimal(7, 4)
+  concentrationUnit String?        @map("concentration_unit") @db.VarChar(20)
+  ingredientRole    String?        @map("ingredient_role") @db.VarChar(80)
+  isKeyIngredient   Boolean        @default(false) @map("is_key_ingredient")
+  sortOrder         Int            @default(0) @map("sort_order")
+  evidenceStatus    EvidenceStatus @default(PENDING) @map("evidence_status")
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
+
+  product    Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+
+  @@unique([productId, ingredientId])
+  @@index([ingredientId])
+  @@index([productId, sortOrder])
+  @@map("product_ingredients")
+}
+
+model SkinType {
+  id          String   @id @default(uuid())
+  name        String   @unique @db.VarChar(80)
+  slug        String   @unique @db.VarChar(100)
+  description String?  @db.Text
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  productCompatibility ProductSkinCompatibility[]
+  customerProfiles     CustomerSkinProfile[]
+
+  @@map("skin_types")
+}
+
+model SkinConcern {
+  id          String   @id @default(uuid())
+  name        String   @unique @db.VarChar(100)
+  slug        String   @unique @db.VarChar(120)
+  description String?  @db.Text
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  productCompatibility ProductConcernCompatibility[]
+  customerProfiles     CustomerSkinConcern[]
+
+  @@map("skin_concerns")
+}
+
+model ProductSkinCompatibility {
+  id             String             @id @default(uuid())
+  productId      String             @map("product_id")
+  skinTypeId     String             @map("skin_type_id")
+  compatibility  CompatibilityLevel @default(UNKNOWN)
+  notes          String?            @db.Text
+  evidenceStatus EvidenceStatus     @default(PENDING) @map("evidence_status")
+  verifiedAt     DateTime?          @map("verified_at")
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
+
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  skinType SkinType @relation(fields: [skinTypeId], references: [id], onDelete: Restrict)
+
+  @@unique([productId, skinTypeId])
+  @@index([skinTypeId, compatibility])
+  @@map("product_skin_compatibility")
+}
+
+model ProductConcernCompatibility {
+  id             String             @id @default(uuid())
+  productId      String             @map("product_id")
+  concernId      String             @map("concern_id")
+  compatibility  CompatibilityLevel @default(UNKNOWN)
+  notes          String?            @db.Text
+  evidenceStatus EvidenceStatus     @default(PENDING) @map("evidence_status")
+  verifiedAt     DateTime?          @map("verified_at")
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
+
+  product Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  concern SkinConcern @relation(fields: [concernId], references: [id], onDelete: Restrict)
+
+  @@unique([productId, concernId])
+  @@index([concernId, compatibility])
+  @@map("product_concern_compatibility")
+}
+
+model ProductContraindication {
+  id             String         @id @default(uuid())
+  productId      String         @map("product_id")
+  condition      String         @db.VarChar(120)
+  note           String         @db.Text
+  evidenceStatus EvidenceStatus @default(PENDING) @map("evidence_status")
+  verifiedAt     DateTime?      @map("verified_at")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, condition])
+  @@index([condition])
+  @@map("product_contraindications")
+}
+
+model ProductBatch {
+  id             String    @id @default(uuid())
+  productId      String    @map("product_id")
+  batchCode      String    @map("batch_code") @db.VarChar(100)
+  manufacturedAt DateTime? @map("manufactured_at")
+  expiresAt      DateTime? @map("expires_at")
+  receivedAt     DateTime? @map("received_at")
+  quantity       Int       @default(0)
+  isVerified     Boolean   @default(false) @map("is_verified")
+  notes          String?   @db.Text
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, batchCode])
+  @@index([expiresAt])
+  @@map("product_batches")
+}

@@ -1,0 +1,107 @@
+model User {
+  id              String     @id @default(uuid())
+  name            String?    @db.VarChar(100)
+  email           String?    @unique
+  password        String?
+  avatar          String?
+  phoneNumber     String?    @db.VarChar(20)
+  role            UserRole   @default(USER)
+  status          UserStatus @default(PENDING_VERIFICATION)
+  emailVerifiedAt DateTime?
+  pendingEmail    String?    @unique @db.VarChar(255)
+
+  createdAt              DateTime                  @default(now())
+  updatedAt              DateTime                  @updatedAt
+  lastLoginAt            DateTime?
+  otps                   OTP[]
+  errorLogs              ErrorLog[]
+  activityLogs           ActivityLog[]
+  oauthAccounts          OAuthAccount[]
+  ipBlockEvents          IpBlockEvent[]
+  devices                UserDevice[]
+  customerProfile        CustomerProfile?
+  uploadedImages         UserUploadedImage[]
+  imageConsents          UserImageConsent[]
+  tryOnSessions          AiTryOnSession[]
+  savedLooks             UserSavedLook[]
+  recommendationSessions AiRecommendationSession[]
+  cosmeticChatSessions   CosmeticChatSession[]
+  wishlistItems          WishlistItem[]
+  orders                 Order[]
+  productReviews         ProductReview[]
+  reviewedOrderPayments  OrderPayment[]            @relation("OrderPaymentReviewer")
+  orderEvents            OrderEvent[]
+  savedAddresses         SavedAddress[]
+
+  @@index([phoneNumber])
+  @@map("users")
+}
+
+model SavedAddress {
+  id               String   @id @default(uuid())
+  userId           String
+  label            String   @db.VarChar(40)
+  recipientName    String?  @db.VarChar(100)
+  recipientPhone   String?  @db.VarChar(20)
+  addressLine      String   @db.VarChar(500)
+  city             String   @db.VarChar(100)
+  deliveryArea     String   @default("inside") @db.VarChar(20)
+  isDefault        Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isDefault])
+  @@map("saved_addresses")
+}
+
+model OAuthAccount {
+  id                String   @id @default(uuid())
+  userId            String
+  provider          String   @db.VarChar(20)
+  providerAccountId String   @db.VarChar(255)
+  email             String?  @db.VarChar(255)
+  emailVerified     Boolean  @default(false)
+  displayName       String?  @db.VarChar(100)
+  avatarUrl         String?  @db.VarChar(1000)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@map("oauth_accounts")
+}
+
+model IpBlock {
+  id          String    @id @default(uuid())
+  ipAddress   String    @unique @db.VarChar(64)
+  reason      String    @db.VarChar(500)
+  isActive    Boolean   @default(true)
+  expiresAt   DateTime?
+  blockedById String?   @db.VarChar(36)
+  blockedAt   DateTime  @default(now())
+  unblockedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([isActive, expiresAt])
+  @@map("ip_blocks")
+}
+
+model IpBlockEvent {
+  id          String   @id @default(uuid())
+  ipAddress   String   @db.VarChar(64)
+  action      String   @db.VarChar(20)
+  reason      String?  @db.VarChar(500)
+  adminUserId String?
+  createdAt   DateTime @default(now())
+
+  admin User? @relation(fields: [adminUserId], references: [id], onDelete: SetNull)
+
+  @@index([ipAddress, createdAt])
+  @@index([adminUserId, createdAt])
+  @@map("ip_block_events")
+}

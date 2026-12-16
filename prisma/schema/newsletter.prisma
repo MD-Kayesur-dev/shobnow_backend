@@ -1,0 +1,15 @@
+model NewsletterSubscriber {
+  id             String           @id @default(uuid())
+  email          String           @unique @db.VarChar(254)
+  status         NewsletterStatus @default(SUBSCRIBED)
+  source         String?          @db.VarChar(80)
+  visitorId      String?          @map("visitor_id") @db.Uuid
+  subscribedAt   DateTime         @default(now()) @map("subscribed_at")
+  unsubscribedAt DateTime?        @map("unsubscribed_at")
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+
+  @@index([status, subscribedAt])
+  @@index([visitorId])
+  @@map("newsletter_subscribers")
+}

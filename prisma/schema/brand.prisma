@@ -1,0 +1,19 @@
+model Brand {
+  id                 String                  @id @default(uuid())
+  name               String                  @unique @db.VarChar(150)
+  slug               String                  @unique @db.VarChar(180)
+  logo               String?                 @map("logo_url")
+  country            String?                 @db.VarChar(100)
+  website            String?                 @db.VarChar(500)
+  description        String?                 @db.Text
+  verificationStatus BrandVerificationStatus @default(UNVERIFIED) @map("verification_status")
+  isActive           Boolean                 @default(true)
+
+  products Product[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive])
+  @@map("brands")
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 88" fill="none">
+  <polygon points="44,18 65,30 65,58 44,70 23,58 23,30" fill="#F0F5FA" stroke="#1E3A5F" stroke-width="1.8"/>
+  <path d="M44 27L48.5 39.5L61 44L48.5 48.5L44 61L39.5 48.5L27 44L39.5 39.5Z" fill="#1E3A5F"/>
+  <circle cx="44" cy="44" r="3.2" fill="#E11D74"/>
+  <text x="79" y="43" fill="#162840" font-family="'Segoe UI', Inter, system-ui, sans-serif" font-size="20" font-weight="800" letter-spacing="2.8">LUMINA</text>
+  <text x="80" y="60" fill="#526C8A" font-family="'Segoe UI', Inter, system-ui, sans-serif" font-size="9.2" font-weight="700" letter-spacing="2.1">DERMA · GERMANY</text>
+</svg>

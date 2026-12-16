@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 88" fill="none">
+  <circle cx="42" cy="49" r="16" fill="#FCF7F2" stroke="#C58B34" stroke-width="2.1"/>
+  <polygon points="35,28 49,28 53,33 42,40 31,33" fill="#fff" stroke="#44274E" stroke-width="1.7" stroke-linejoin="round"/>
+  <path d="M42 18v5M30 22l3 3M54 22l-3 3" stroke="#C58B34" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="72" y="42" fill="#2B1C36" font-family="Georgia, 'Times New Roman', serif" font-size="16.5" font-weight="700" letter-spacing="1.6">LUXE SOLITAIRE</text>
+  <text x="73" y="59" fill="#9A6820" font-family="'Segoe UI', Inter, sans-serif" font-size="8.6" font-weight="700" letter-spacing="2.1">TIMELESS FINE RINGS</text>
+</svg>

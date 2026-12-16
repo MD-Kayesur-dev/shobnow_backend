@@ -1,0 +1,426 @@
+// Customer preferences and uploaded photos are private data. Keep consent,
+// deletion, and retention metadata alongside the stored object-storage URLs.
+model CustomerProfile {
+  id        String   @id @default(uuid())
+  userId    String   @unique @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skinProfile  CustomerSkinProfile?
+  styleProfile CustomerStyleProfile?
+  measurements CustomerMeasurement[]
+
+  @@map("customer_profiles")
+}
+
+model CustomerSkinProfile {
+  id                  String   @id @default(uuid())
+  customerProfileId   String   @unique @map("customer_profile_id")
+  primarySkinTypeId   String?  @map("primary_skin_type_id")
+  sensitivityLevel    Int?     @map("sensitivity_level")
+  allergies           String[] @default([])
+  excludedIngredients String[] @default([]) @map("excluded_ingredients")
+  notes               String?  @db.Text
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  profile         CustomerProfile       @relation(fields: [customerProfileId], references: [id], onDelete: Cascade)
+  primarySkinType SkinType?             @relation(fields: [primarySkinTypeId], references: [id], onDelete: SetNull)
+  concerns        CustomerSkinConcern[]
+
+  @@map("customer_skin_profiles")
+}
+
+model CustomerSkinConcern {
+  id                    String   @id @default(uuid())
+  customerSkinProfileId String   @map("customer_skin_profile_id")
+  concernId             String   @map("concern_id")
+  createdAt             DateTime @default(now()) @map("created_at")
+
+  profile CustomerSkinProfile @relation(fields: [customerSkinProfileId], references: [id], onDelete: Cascade)
+  concern SkinConcern         @relation(fields: [concernId], references: [id], onDelete: Cascade)
+
+  @@unique([customerSkinProfileId, concernId])
+  @@map("customer_skin_concerns")
+}
+
+model CustomerStyleProfile {
+  id                 String   @id @default(uuid())
+  customerProfileId  String   @unique @map("customer_profile_id")
+  preferredStyles    String[] @default([]) @map("preferred_styles")
+  preferredColors    String[] @default([]) @map("preferred_colors")
+  preferredMetals    String[] @default([]) @map("preferred_metals")
+  preferredOccasions String[] @default([]) @map("preferred_occasions")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  profile CustomerProfile @relation(fields: [customerProfileId], references: [id], onDelete: Cascade)
+
+  @@map("customer_style_profiles")
+}
+
+model CustomerMeasurement {
+  id                String   @id @default(uuid())
+  customerProfileId String   @map("customer_profile_id")
+  measurementType   String   @map("measurement_type") @db.VarChar(80)
+  value             Decimal  @db.Decimal(10, 3)
+  unit              String   @db.VarChar(20)
+  notes             String?  @db.VarChar(500)
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  profile CustomerProfile @relation(fields: [customerProfileId], references: [id], onDelete: Cascade)
+
+  @@index([customerProfileId, measurementType])
+  @@map("customer_measurements")
+}
+
+model UserImageConsent {
+  id            String              @id @default(uuid())
+  userId        String?             @map("user_id")
+  visitorId     String?             @map("visitor_id") @db.VarChar(64)
+  purpose       ImageConsentPurpose
+  status        ImageConsentStatus  @default(GRANTED)
+  policyVersion String              @map("policy_version") @db.VarChar(40)
+  grantedAt     DateTime            @default(now()) @map("granted_at")
+  revokedAt     DateTime?           @map("revoked_at")
+  expiresAt     DateTime?           @map("expires_at")
+  createdAt     DateTime            @default(now()) @map("created_at")
+
+  user   User?               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  images UserUploadedImage[]
+
+  @@index([userId, status, purpose])
+  @@index([visitorId, status, purpose])
+  @@map("user_image_consents")
+}
+
+model UserUploadedImage {
+  id           String           @id @default(uuid())
+  userId       String?          @map("user_id")
+  visitorId    String?          @map("visitor_id") @db.VarChar(64)
+  consentId    String           @map("consent_id")
+  imageUrl     String           @map("image_url") @db.VarChar(1000)
+  thumbnailUrl String?          @map("thumbnail_url") @db.VarChar(1000)
+  mimeType     String           @map("mime_type") @db.VarChar(100)
+  sizeBytes    BigInt           @map("size_bytes")
+  width        Int?
+  height       Int?
+  checksum     String?          @db.VarChar(128)
+  status       MediaAssetStatus @default(UPLOADED)
+  capturedAt   DateTime?        @map("captured_at")
+  expiresAt    DateTime?        @map("expires_at")
+  deletedAt    DateTime?        @map("deleted_at")
+  createdAt    DateTime         @default(now()) @map("created_at")
+
+  user     User?            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  consent  UserImageConsent @relation(fields: [consentId], references: [id], onDelete: Restrict)
+  sessions AiTryOnSession[]
+
+  @@index([userId, createdAt])
+  @@index([visitorId, createdAt])
+  @@index([status, expiresAt])
+  @@map("user_uploaded_images")
+}
+
+model AiTryOnSession {
+  id            String          @id @default(uuid())
+  userId        String?         @map("user_id")
+  visitorId     String?         @map("visitor_id") @db.VarChar(64)
+  sourceImageId String?         @map("source_image_id")
+  mode          AiSessionMode   @default(JEWELRY_TRY_ON)
+  status        AiSessionStatus @default(CREATED)
+  provider      String?         @db.VarChar(100)
+  model         String?         @db.VarChar(150)
+  promptVersion String?         @map("prompt_version") @db.VarChar(80)
+  options       Json?
+  errorCode     String?         @map("error_code") @db.VarChar(100)
+  errorMessage  String?         @map("error_message") @db.VarChar(1000)
+  startedAt     DateTime?       @map("started_at")
+  completedAt   DateTime?       @map("completed_at")
+  expiresAt     DateTime?       @map("expires_at")
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
+
+  user        User?                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sourceImage UserUploadedImage?      @relation(fields: [sourceImageId], references: [id], onDelete: SetNull)
+  products    AiTryOnSessionProduct[]
+  images      AiGeneratedImage[]
+  savedLooks  UserSavedLook[]
+
+  @@index([userId, createdAt])
+  @@index([visitorId, createdAt])
+  @@index([status, createdAt])
+  @@map("ai_try_on_sessions")
+}
+
+model AiTryOnSessionProduct {
+  id        String   @id @default(uuid())
+  sessionId String   @map("session_id")
+  productId String   @map("product_id")
+  variantId String?  @map("variant_id")
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  session AiTryOnSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  product Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, productId, variantId])
+  @@index([productId])
+  @@map("ai_try_on_session_products")
+}
+
+model AiGeneratedImage {
+  id              String           @id @default(uuid())
+  sessionId       String           @map("session_id")
+  imageUrl        String           @map("image_url") @db.VarChar(1000)
+  thumbnailUrl    String?          @map("thumbnail_url") @db.VarChar(1000)
+  mimeType        String?          @map("mime_type") @db.VarChar(100)
+  width           Int?
+  height          Int?
+  status          MediaAssetStatus @default(READY)
+  providerAssetId String?          @map("provider_asset_id") @db.VarChar(255)
+  metadata        Json?
+  expiresAt       DateTime?        @map("expires_at")
+  deletedAt       DateTime?        @map("deleted_at")
+  createdAt       DateTime         @default(now()) @map("created_at")
+
+  session    AiTryOnSession            @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  products   AiGeneratedImageProduct[]
+  savedLooks UserSavedLook[]
+
+  @@index([sessionId, createdAt])
+  @@index([status, expiresAt])
+  @@map("ai_generated_images")
+}
+
+model AiGeneratedImageProduct {
+  id               String   @id @default(uuid())
+  generatedImageId String   @map("generated_image_id")
+  productId        String   @map("product_id")
+  variantId        String?  @map("variant_id")
+  placementData    Json?    @map("placement_data")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  generatedImage AiGeneratedImage @relation(fields: [generatedImageId], references: [id], onDelete: Cascade)
+  product        Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([generatedImageId, productId, variantId])
+  @@index([productId])
+  @@map("ai_generated_image_products")
+}
+
+model UserSavedLook {
+  id               String   @id @default(uuid())
+  userId           String   @map("user_id")
+  sessionId        String?  @map("session_id")
+  generatedImageId String?  @map("generated_image_id")
+  title            String?  @db.VarChar(150)
+  notes            String?  @db.VarChar(1000)
+  isFavorite       Boolean  @default(false) @map("is_favorite")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session        AiTryOnSession?   @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  generatedImage AiGeneratedImage? @relation(fields: [generatedImageId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@map("user_saved_looks")
+}
+
+model AiStudioSetting {
+  id                          Int      @id @default(1)
+  isEnabled                   Boolean  @default(true) @map("is_enabled")
+  supportedCategories         String[] @default(["EARRING", "RING", "NECKLACE", "PENDANT", "BRACELET", "ANKLET", "WATCH"]) @map("supported_categories")
+  dailyGenerationLimit        Int      @default(3) @map("daily_generation_limit")
+  generatedImageRetentionDays Int      @default(30) @map("generated_image_retention_days")
+  updatedAt                   DateTime @updatedAt @map("updated_at")
+
+  @@map("ai_studio_settings")
+}
+
+model RecommendationRule {
+  id          String   @id @default(uuid())
+  name        String   @unique @db.VarChar(150)
+  description String?  @db.Text
+  category    String   @db.VarChar(80)
+  conditions  Json
+  outcome     Json
+  priority    Int      @default(100)
+  isActive    Boolean  @default(true) @map("is_active")
+  version     Int      @default(1)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([category, isActive, priority])
+  @@map("recommendation_rules")
+}
+
+model ProductEmbedding {
+  id               String                      @id @default(uuid())
+  productId        String                      @map("product_id")
+  model            String                      @db.VarChar(150)
+  dimensions       Int                         @default(768)
+  contentHash      String                      @map("content_hash") @db.Char(64)
+  embeddingVersion Int                         @default(1) @map("embedding_version")
+  embedding        Unsupported("vector(768)")?
+  embeddedAt       DateTime                    @default(now()) @map("embedded_at")
+  createdAt        DateTime                    @default(now()) @map("created_at")
+  updatedAt        DateTime                    @updatedAt @map("updated_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, model, embeddingVersion])
+  @@index([contentHash])
+  @@map("product_embeddings")
+}
+
+model AiRecommendationSession {
+  id        String          @id @default(uuid())
+  userId    String?         @map("user_id")
+  visitorId String?         @map("visitor_id") @db.VarChar(64)
+  mode      AiSessionMode
+  query     String          @db.Text
+  filters   Json?
+  provider  String?         @db.VarChar(100)
+  model     String?         @db.VarChar(150)
+  status    AiSessionStatus @default(CREATED)
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+
+  user    User?                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  results AiRecommendationResult[]
+
+  @@index([userId, createdAt])
+  @@index([visitorId, createdAt])
+  @@map("ai_recommendation_sessions")
+}
+
+model AiRecommendationResult {
+  id        String   @id @default(uuid())
+  sessionId String   @map("session_id")
+  productId String   @map("product_id")
+  rank      Int
+  score     Decimal? @db.Decimal(8, 6)
+  reason    String?  @db.Text
+  factors   Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  session AiRecommendationSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  product Product                 @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, rank])
+  @@index([productId])
+  @@map("ai_recommendation_results")
+}
+
+model CosmeticChatSession {
+  id            String   @id @default(uuid())
+  userId        String   @map("user_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+  lastMessageAt DateTime @default(now()) @map("last_message_at")
+
+  user     User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages CosmeticChatMessage[]
+
+  @@index([userId, lastMessageAt])
+  @@map("cosmetic_chat_sessions")
+}
+
+model CosmeticChatMessage {
+  id         String           @id @default(uuid())
+  sessionId  String           @map("session_id")
+  role       CosmeticChatRole
+  content    String           @db.Text
+  productIds String[]         @default([]) @map("product_ids")
+  createdAt  DateTime         @default(now()) @map("created_at")
+
+  session CosmeticChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, createdAt])
+  @@map("cosmetic_chat_messages")
+}
+
+model DataSource {
+  id           String         @id @default(uuid())
+  name         String         @unique @db.VarChar(180)
+  type         DataSourceType @default(OTHER)
+  organization String?        @db.VarChar(180)
+  sourceUrl    String?        @map("source_url") @db.VarChar(1000)
+  license      String?        @db.VarChar(500)
+  trustLevel   Int            @default(0) @map("trust_level")
+  isActive     Boolean        @default(true) @map("is_active")
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+
+  evidence     ProductDataEvidence[]
+  dataVersions ProductDataVersion[]
+  updateJobs   DataUpdateJob[]
+
+  @@map("data_sources")
+}
+
+model ProductDataVersion {
+  id           String    @id @default(uuid())
+  productId    String    @map("product_id")
+  dataSourceId String?   @map("data_source_id")
+  version      Int
+  snapshot     Json
+  changeNote   String?   @map("change_note") @db.Text
+  verifiedBy   String?   @map("verified_by") @db.VarChar(100)
+  verifiedAt   DateTime? @map("verified_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  product    Product               @relation(fields: [productId], references: [id], onDelete: Cascade)
+  dataSource DataSource?           @relation(fields: [dataSourceId], references: [id], onDelete: SetNull)
+  evidence   ProductDataEvidence[]
+
+  @@unique([productId, version])
+  @@index([productId, createdAt])
+  @@map("product_data_versions")
+}
+
+model ProductDataEvidence {
+  id            String         @id @default(uuid())
+  productId     String         @map("product_id")
+  ingredientId  String?        @map("ingredient_id")
+  dataSourceId  String         @map("data_source_id")
+  versionId     String?        @map("version_id")
+  fieldName     String         @map("field_name") @db.VarChar(120)
+  assertedValue Json           @map("asserted_value")
+  status        EvidenceStatus @default(PENDING)
+  citation      String?        @db.VarChar(1000)
+  reviewedBy    String?        @map("reviewed_by") @db.VarChar(100)
+  reviewedAt    DateTime?      @map("reviewed_at")
+  validUntil    DateTime?      @map("valid_until")
+  createdAt     DateTime       @default(now()) @map("created_at")
+
+  product    Product             @relation(fields: [productId], references: [id], onDelete: Cascade)
+  ingredient Ingredient?         @relation(fields: [ingredientId], references: [id], onDelete: SetNull)
+  dataSource DataSource          @relation(fields: [dataSourceId], references: [id], onDelete: Restrict)
+  version    ProductDataVersion? @relation(fields: [versionId], references: [id], onDelete: SetNull)
+
+  @@index([productId, fieldName, status])
+  @@index([ingredientId, status])
+  @@index([dataSourceId])
+  @@map("product_data_evidence")
+}
+
+model DataUpdateJob {
+  id           String           @id @default(uuid())
+  name         String           @db.VarChar(180)
+  dataSourceId String?          @map("data_source_id")
+  status       DataUpdateStatus @default(QUEUED)
+  scope        Json?
+  summary      Json?
+  error        String?          @db.Text
+  startedAt    DateTime?        @map("started_at")
+  completedAt  DateTime?        @map("completed_at")
+  createdAt    DateTime         @default(now()) @map("created_at")
+  updatedAt    DateTime         @updatedAt @map("updated_at")
+
+  dataSource DataSource? @relation(fields: [dataSourceId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@map("data_update_jobs")
+}
